@@ -83,7 +83,7 @@ export default async function handler(req: any, res: any) {
     // Send Admin Email
     await transporter.sendMail({
       from: '"Vevra Packaging Portal" <no-reply@vevrapackaging.com>',
-      to: process.env.ADMIN_EMAIL || "enquiries@vevrapackaging.com",
+      to: process.env.ADMIN_EMAIL || "enquiries@vevrapackaging.com, kunal@vevrapackaging.com, ashish@vevrapackaging.com",
       replyTo: `${fullName} <${email}>`,
       subject: `New Inquiry: ${fullName} - ${company}`,
       html: adminHtml,

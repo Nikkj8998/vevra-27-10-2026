@@ -54,6 +54,7 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 
 $submissionId = 'VVR-' . date('YmdHis') . '-' . substr(md5(uniqid()), 0, 4);
 $adminEmail   = "enquiries@vevrapackaging.com";
+$adminEmails  = ["enquiries@vevrapackaging.com", "kunal@vevrapackaging.com", "ashish@vevrapackaging.com"];
 $fromEmail    = "no-reply@vevrapackaging.com";
 $fromPassword = "no-vevra@2026";
 $fromName     = "Vevra Packaging Pvt. Ltd.";
@@ -331,10 +332,11 @@ $userHtml = '<!DOCTYPE html>
 /* ─────────────────────────────────────────────
    AUTHENTICATED SMTP DUAL-DELIVERY ENGINE
    ───────────────────────────────────────────── */
-function sendVevraDualEmails($adminEmail, $adminSubject, $adminHtml, $userEmail, $userSubject, $userHtml, $fromEmail, $fromPassword, $fromName) {
+function sendVevraDualEmails($adminEmail, $adminSubject, $adminHtml, $userEmail, $userSubject, $userHtml, $fromEmail, $fromPassword, $fromName, $adminRecipients = null) {
     $host = 'mail.vevrapackaging.com';
     $port = 465;
 
+    $adminTo = !empty($adminRecipients) ? $adminRecipients : [$adminEmail];
     $adminSent = false;
     $userSent  = false;
 
@@ -391,19 +393,28 @@ function sendVevraDualEmails($adminEmail, $adminSubject, $adminHtml, $userEmail,
             if ($authOk) {
                 // Internal helper to send message on current authenticated socket
                 $sendMessage = function($to, $subject, $htmlContent, $replyTo, $isAutoReply = false) use ($socket, $sendCmd, $readResponse, $fromEmail, $fromName) {
+                    $recipients = is_array($to) ? $to : [$to];
                     if (substr($sendCmd("MAIL FROM:<{$fromEmail}>"), 0, 3) !== '250') {
                         return false;
                     }
-                    $rcpt = $sendCmd("RCPT TO:<{$to}>");
-                    if (substr($rcpt, 0, 3) !== '250' && substr($rcpt, 0, 3) !== '251') {
+                    $anyAccepted = false;
+                    foreach ($recipients as $recipient) {
+                        $rcpt = $sendCmd("RCPT TO:<{$recipient}>");
+                        $code = substr($rcpt, 0, 3);
+                        if ($code === '250' || $code === '251') {
+                            $anyAccepted = true;
+                        }
+                    }
+                    if (!$anyAccepted) {
                         return false;
                     }
                     if (substr($sendCmd("DATA"), 0, 3) !== '354') {
                         return false;
                     }
 
+                    $toHeader = implode(', ', array_map(function($r) { return "<{$r}>"; }, $recipients));
                     $headers  = "From: {$fromName} <{$fromEmail}>\r\n";
-                    $headers .= "To: <{$to}>\r\n";
+                    $headers .= "To: {$toHeader}\r\n";
                     if (!empty($replyTo)) {
                         $headers .= "Reply-To: <{$replyTo}>\r\n";
                     }
@@ -423,7 +434,7 @@ function sendVevraDualEmails($adminEmail, $adminSubject, $adminHtml, $userEmail,
                 };
 
                 // 1. Send Admin Notification Email
-                $adminSent = $sendMessage($adminEmail, $adminSubject, $adminHtml, $userEmail, false);
+                $adminSent = $sendMessage($adminTo, $adminSubject, $adminHtml, $userEmail, false);
 
                 // 2. Reset transaction & Send User Confirmation Email in same session
                 $sendCmd("RSET");
@@ -443,7 +454,7 @@ function sendVevraDualEmails($adminEmail, $adminSubject, $adminHtml, $userEmail,
         $headers .= "Return-Path: <{$fromEmail}>\r\n";
         $headers .= "Content-Type: text/html; charset=UTF-8\r\n";
         $headers .= "Content-Transfer-Encoding: base64\r\n";
-        $adminSent = (bool)@mail($adminEmail, $adminSubject, chunk_split(base64_encode($adminHtml), 76, "\r\n"), $headers, "-f " . $fromEmail);
+        $adminSent = (bool)@mail(implode(', ', $adminTo), $adminSubject, chunk_split(base64_encode($adminHtml), 76, "\r\n"), $headers, "-f " . $fromEmail);
     }
 
     if (!$userSent) {
@@ -497,5 +508,6 @@ sendVevraDualEmails(
     $userHtml,
     $fromEmail,
     $fromPassword,
-    $fromName
+    $fromName,
+    $adminEmails
 );

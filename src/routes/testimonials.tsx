@@ -128,7 +128,7 @@ function TestimonialsPage() {
   const nextTestimonial = TESTIMONIALS_DATA[(currentIndex + 1) % TESTIMONIALS_DATA.length]!;
 
   return (
-    <SiteLayout>
+    <SiteLayout showCustomerPortal>
       {/* 1. Hero Section: Full Bleed Diagonal Facet Layout */}
       <section className="relative overflow-hidden bg-white pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-28 text-brand-blue-dark border-b border-slate-100">
         

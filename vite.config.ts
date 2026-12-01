@@ -121,7 +121,7 @@ function contactFormDevPlugin() {
                 // 1. Admin Email
                 await transporter.sendMail({
                   from: '"Vevra Packaging Portal" <no-reply@vevrapackaging.com>',
-                  to: "enquiries@vevrapackaging.com",
+                  to: "enquiries@vevrapackaging.com, kunal@vevrapackaging.com, ashish@vevrapackaging.com",
                   replyTo: `${data.fullName} <${data.email}>`,
                   subject: `New Inquiry: ${data.fullName} - ${data.company}`,
                   html: `

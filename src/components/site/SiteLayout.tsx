@@ -1,4 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { ExternalLink } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import vevraLogo from "@/assets/vevra-logo.png";
@@ -137,9 +138,8 @@ export function Section({
         ) : null}
         {title ? (
           <h2
-            className={`mt-3 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-[2.6rem] sm:leading-[1.1] ${
-              dark ? "text-white" : "text-brand-blue-dark"
-            }`}
+            className={`mt-3 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-[2.6rem] sm:leading-[1.1] ${dark ? "text-white" : "text-brand-blue-dark"
+              }`}
           >
             {title}
           </h2>
@@ -197,7 +197,21 @@ export function PageHero({ eyebrow, title, body }: { eyebrow: string; title: Rea
   );
 }
 
-function SiteHeader() {
+export function CustomerPortalButton({ className = "" }: { className?: string }) {
+  return (
+    <a
+      href="https://prod1.olatechs.com/vevra/"
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border-2 border-brand bg-white px-5 py-2 text-sm font-bold tracking-wide text-brand shadow-sm shadow-brand/10 transition-all hover:bg-brand hover:text-white hover:shadow-md hover:shadow-brand/20 ${className}`}
+    >
+      Vevra Portal
+      <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+    </a>
+  );
+}
+
+function SiteHeader({ showCustomerPortal = false }: { showCustomerPortal?: boolean }) {
   const [open, setOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [mobileGroup, setMobileGroup] = useState<string | null>(null);
@@ -232,11 +246,10 @@ function SiteHeader() {
 
   return (
     <header
-      className={`sticky top-0 z-50 bg-white transition-all duration-200 ${
-        scrolled
+      className={`sticky top-0 z-50 bg-white transition-all duration-200 ${scrolled
           ? "border-b border-slate-200/80 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.08)]"
           : "border-b border-slate-100 shadow-[0_2px_10px_rgba(15,23,42,0.05)]"
-      }`}
+        }`}
       onMouseLeave={() => setOpenGroup(null)}
     >
       <div className="w-full flex items-center justify-between gap-6 px-6 sm:px-10 lg:px-14 xl:px-16 2xl:px-20 py-2 sm:py-2.5">
@@ -263,11 +276,10 @@ function SiteHeader() {
                     setOpenGroup(null);
                     scrollToTop();
                   }}
-                  className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[13.5px] transition-colors ${
-                    active
+                  className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[13.5px] transition-colors ${active
                       ? "text-[#D9232A] font-bold"
                       : "font-semibold text-brand-blue-dark/90 hover:text-[#D9232A]"
-                  }`}
+                    }`}
                 >
                   {item.label}
                   {hasChildren ? (
@@ -276,13 +288,12 @@ function SiteHeader() {
                 </Link>
                 {hasChildren && isOpen ? (
                   <div
-                    className={`absolute top-full z-50 pt-2 ${
-                      item.label === "Company"
+                    className={`absolute top-full z-50 pt-2 ${item.label === "Company"
                         ? "left-0 w-[480px]"
                         : item.columns === 2
                           ? "left-1/2 -translate-x-1/2 w-[540px]"
                           : "left-1/2 -translate-x-1/2 w-[280px]"
-                    }`}
+                      }`}
                   >
                     <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white/98 p-2 shadow-[0_20px_45px_-15px_rgba(15,23,42,0.18)] backdrop-blur-md">
                       <div className={`grid gap-x-2 gap-y-0.5 ${item.columns === 2 ? "grid-cols-2" : ""}`}>
@@ -297,19 +308,16 @@ function SiteHeader() {
                                 setOpenGroup(null);
                                 scrollToTop();
                               }}
-                              className={`group rounded-xl px-3 py-2 transition-colors ${
-                                isChildActive ? "bg-rose-50 text-[#D9232A]" : "hover:bg-slate-50"
-                              }`}
+                              className={`group rounded-xl px-3 py-2 transition-colors ${isChildActive ? "bg-rose-50 text-[#D9232A]" : "hover:bg-slate-50"
+                                }`}
                             >
-                              <span className={`block text-[13px] font-semibold transition-colors ${
-                                isChildActive ? "text-[#D9232A]" : "text-brand-blue-dark group-hover:text-[#D9232A]"
-                              }`}>
+                              <span className={`block text-[13px] font-semibold transition-colors ${isChildActive ? "text-[#D9232A]" : "text-brand-blue-dark group-hover:text-[#D9232A]"
+                                }`}>
                                 {child.label}
                               </span>
                               {child.desc ? (
-                                <span className={`mt-0.5 block text-[11px] leading-snug ${
-                                  isChildActive ? "text-[#D9232A]/80" : "text-muted-foreground"
-                                }`}>
+                                <span className={`mt-0.5 block text-[11px] leading-snug ${isChildActive ? "text-[#D9232A]/80" : "text-muted-foreground"
+                                  }`}>
                                   {child.desc}
                                 </span>
                               ) : null}
@@ -325,8 +333,9 @@ function SiteHeader() {
           })}
         </nav>
 
-        <div className="flex items-center gap-3">
-          <RfqButton className="hidden sm:inline-flex" />
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          {showCustomerPortal ? <CustomerPortalButton className="hidden sm:inline-flex" /> : null}
+          <RfqButton className="hidden sm:inline-flex whitespace-nowrap" />
           <button
             type="button"
             aria-label="Toggle navigation"
@@ -355,9 +364,8 @@ function SiteHeader() {
                         setOpen(false);
                         scrollToTop();
                       }}
-                      className={`flex-1 py-3 text-sm transition-colors ${
-                        active ? "font-bold text-[#D9232A]" : "font-semibold text-brand-blue-dark"
-                      }`}
+                      className={`flex-1 py-3 text-sm transition-colors ${active ? "font-bold text-[#D9232A]" : "font-semibold text-brand-blue-dark"
+                        }`}
                     >
                       {item.label}
                     </Link>
@@ -385,9 +393,8 @@ function SiteHeader() {
                               setOpen(false);
                               scrollToTop();
                             }}
-                            className={`block py-2 text-[13px] ${
-                              isChildActive ? "font-bold text-[#D9232A]" : "text-brand-blue-dark/80 hover:text-[#D9232A]"
-                            }`}
+                            className={`block py-2 text-[13px] ${isChildActive ? "font-bold text-[#D9232A]" : "text-brand-blue-dark/80 hover:text-[#D9232A]"
+                              }`}
                           >
                             {child.label}
                           </Link>
@@ -398,6 +405,11 @@ function SiteHeader() {
                 </div>
               );
             })}
+            {showCustomerPortal ? (
+              <div className="pt-3 pb-1 sm:hidden">
+                <CustomerPortalButton className="w-full" />
+              </div>
+            ) : null}
           </div>
         </nav>
       ) : null}
@@ -484,7 +496,13 @@ function SiteFooter() {
   );
 }
 
-export function SiteLayout({ children }: { children: ReactNode }) {
+export function SiteLayout({
+  children,
+  showCustomerPortal = false,
+}: {
+  children: ReactNode;
+  showCustomerPortal?: boolean;
+}) {
   const routerState = useRouterState();
   const currentPath = routerState.location.pathname;
 
@@ -498,7 +516,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
+      <SiteHeader showCustomerPortal={showCustomerPortal} />
       <main className="flex-1">{children}</main>
       <SiteFooter />
       <QuickQuotePopup />
